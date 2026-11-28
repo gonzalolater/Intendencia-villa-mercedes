@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 
 const WHATSAPP_NUMBER = "5492657628338";
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Hola Gonzalo, te escribo desde tu página de Villa Mercedes 2027."
-)}`;
+const FORMSUBMIT_ENDPOINT =
+  "https://formsubmit.co/ajax/28b1a4934f14aaf85ff93c3b6b0a855e";
 
 const CATEGORIES = [
   "Todas",
@@ -19,7 +18,7 @@ const priorities = [
     title: "Averiguación de Antecedentes en menos de 5 horas",
     impact: "Fin a las demoras de 24 h sin asistencia ni medicación.",
     description:
-      "Nodo central de identificación biométrica rápida de uso exclusivo policial. Reemplaza el fichaje manual en papel por validación dactilar instantánea, garantizando procesos ágiles y dignos.",
+      "Convenio de articulación con la Policía provincial para aportar un nodo municipal de identificación biométrica rápida. Reemplaza el fichaje manual en papel por validación dactilar instantánea, garantizando procesos ágiles y dignos.",
   },
   {
     number: "02",
@@ -27,7 +26,7 @@ const priorities = [
     title: "Orquestación de Denuncias con IA (SISTEM-A)",
     impact: "Respuestas judiciales más rápidas para casos urgentes.",
     description:
-      "Sistema inteligente de triaje y procesamiento automático de denuncias para articular con la fiscalía. Clasifica prioridades de riesgo en tiempo real y reduce cuellos de botella administrativos.",
+      "Plataforma tecnológica en articulación con la Fiscalía para agilizar el procesamiento de denuncias. Clasifica prioridades de riesgo en tiempo real y elimina los cuellos de botella administrativos en casos urgentes.",
   },
   {
     number: "03",
@@ -35,7 +34,7 @@ const priorities = [
     title: "Auditoría, Transparencia y Ciberseguridad",
     impact: "Cuentas públicas auditables y datos vecinales protegidos.",
     description:
-      "Protocolos de ciberseguridad de alto estándar, análisis de vulnerabilidades y auditoría forense para blindar la infraestructura municipal y asegurar transparencia total en la gestión.",
+      "Control abierto del gasto municipal en tiempo real, protocolos de ciberseguridad de alto estándar y auditoría técnica permanente para blindar los sistemas de la ciudad y garantizar transparencia total.",
   },
   {
     number: "04",
@@ -49,9 +48,9 @@ const priorities = [
     number: "05",
     category: "Modernización",
     title: "Ciudadano Tecnológico de Primer Nivel",
-    impact: "Trámites municipales simples, ágiles y sin burocracia.",
+    impact: "Trámites simples y seguimiento real de reclamos barriales.",
     description:
-      "Marco de soberanía digital y modernización cívica para que cada vecino interactúe con el municipio de forma directa, transparente y asistida por herramientas modernas de IA.",
+      "Modernización integral para que cada vecino resuelva trámites desde el celular y siga en tiempo real reclamos de alumbrado, bacheo o limpieza, sin burocracia y con asistencia inteligente.",
   },
   {
     number: "06",
@@ -59,15 +58,15 @@ const priorities = [
     title: "Proyecto AET (Aqua Electric Technology)",
     impact: "Energía limpia y cuidado del agua con innovación local.",
     description:
-      "Infraestructura de soberanía tecnológica que integra conservación hídrica, generación de energía renovable carbono-neutral y economía digital sobre infraestructura blockchain.",
+      "Infraestructura tecnológica propia que integra conservación hídrica, generación de energía renovable y trazabilidad transparente de los recursos para bajar costos y cuidar el entorno.",
   },
   {
     number: "07",
     category: "Modernización",
     title: "SLAT (Ecosistema y Wallet Digital)",
-    impact: "Inclusión financiera y pagos locales más eficientes.",
+    impact: "Más ventas para comercios locales y pagos sin trabas.",
     description:
-      "Arquitectura y aplicación digital orientada a la gestión segura de activos, pagos ágiles y herramientas financieras descentralizadas al servicio de comercios y vecinos.",
+      "Billetera digital local diseñada para pagos ágiles, reducción de comisiones para los comercios de Villa Mercedes y herramientas financieras seguras y accesibles para cada vecino.",
   },
 ];
 
@@ -110,30 +109,52 @@ function Home() {
 
   const handleNavClick = () => setMenuOpen(false);
 
+  const getWhatsAppUrl = () => {
+    const { nombre, barrio, mensaje, voluntario } = formData;
+    const hasInput =
+      nombre.trim() || barrio.trim() || mensaje.trim() || voluntario;
+
+    if (!hasInput) {
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        "Hola Gonzalo, te escribo desde tu página de Villa Mercedes 2027."
+      )}`;
+    }
+
+    const lines = [
+      "Hola Gonzalo, te escribo desde la página de Villa Mercedes 2027.",
+      nombre.trim() && `Nombre: ${nombre.trim()}`,
+      barrio.trim() && `Barrio: ${barrio.trim()}`,
+      mensaje.trim() && `Propuesta/Consulta: ${mensaje.trim()}`,
+      voluntario && "Quiero sumarme como voluntario/a del proyecto.",
+    ].filter(Boolean);
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      lines.join("\n")
+    )}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSending(true);
     setError("");
 
     try {
-      const response = await fetch(
-        "https://formsubmit.co/ajax/aguilar.daniel.gonzalo@gmail.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            _subject: `Nueva propuesta vecinal - Barrio ${formData.barrio}`,
-            _template: "table",
-            Nombre: formData.nombre,
-            Barrio: formData.barrio,
-            Mensaje: formData.mensaje,
-            Voluntario: formData.voluntario ? "Sí, quiere sumarse" : "No",
-          }),
-        }
-      );
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: `Nueva propuesta vecinal - Barrio ${formData.barrio}`,
+          _template: "table",
+          _honey: "",
+          Nombre: formData.nombre,
+          Barrio: formData.barrio,
+          Mensaje: formData.mensaje,
+          Voluntario: formData.voluntario ? "Sí, quiere sumarse" : "No",
+        }),
+      });
 
       if (!response.ok) {
         throw new Error("No se pudo enviar el mensaje.");
@@ -386,7 +407,7 @@ function Home() {
             ))}
           </div>
 
-          <div className="priority-grid">
+          <div className="priority-grid" role="tabpanel">
             {filteredPriorities.map((priority) => (
               <article className="priority-card" key={priority.number}>
                 <div className="priority-meta">
@@ -517,7 +538,7 @@ function Home() {
 
                   <a
                     className="button button-whatsapp"
-                    href={WHATSAPP_URL}
+                    href={getWhatsAppUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
