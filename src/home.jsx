@@ -1,48 +1,80 @@
-import React from "react";
+import React, { useState } from "react";
+
+const WHATSAPP_NUMBER = "5492657628338";
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  "Hola Gonzalo, te escribo desde tu página de Villa Mercedes 2027."
+)}`;
+
+const CATEGORIES = [
+  "Todas",
+  "Seguridad y Justicia",
+  "Producción y Energía",
+  "Modernización",
+];
 
 const priorities = [
-{
+  {
     number: "01",
-    title: "Reducción de Averiguación de Antecedentes a 5 Horas",
+    category: "Seguridad y Justicia",
+    title: "Averiguación de Antecedentes en menos de 5 horas",
+    impact: "Fin a las demoras de 24 h sin asistencia ni medicación.",
     description:
-      "Implementación de un nodo central de identificación biométrica rápida de uso exclusivo policial. Reemplaza el fichaje manual en papel por validación dactilar instantánea, erradicando demoras inhumanas de 24 horas sin asistencia ni medicación y garantizando tiempos de respuesta dignos y eficientes.",
+      "Nodo central de identificación biométrica rápida de uso exclusivo policial. Reemplaza el fichaje manual en papel por validación dactilar instantánea, garantizando procesos ágiles y dignos.",
   },
   {
     number: "02",
+    category: "Seguridad y Justicia",
     title: "Orquestación de Denuncias con IA (SISTEM-A)",
+    impact: "Respuestas judiciales más rápidas para casos urgentes.",
     description:
-      "Sistema inteligente de triaje y procesamiento automático de denuncias para la fiscalía. Utiliza agentes de IA para clasificar casos, calcular scoring dinámico de riesgo y acelerar la gestión judicial.",
+      "Sistema inteligente de triaje y procesamiento automático de denuncias para articular con la fiscalía. Clasifica prioridades de riesgo en tiempo real y reduce cuellos de botella administrativos.",
   },
   {
     number: "03",
-    title: "Auditoría, Flujos y Ciberseguridad",
+    category: "Modernización",
+    title: "Auditoría, Transparencia y Ciberseguridad",
+    impact: "Cuentas públicas auditables y datos vecinales protegidos.",
     description:
-      "Protocolos de ciberseguridad, análisis de vulnerabilidades y certificación de arquitecturas técnicas de grado militar para garantizar la integridad, auditoría forense y blindaje de sistemas críticos.",
+      "Protocolos de ciberseguridad de alto estándar, análisis de vulnerabilidades y auditoría forense para blindar la infraestructura municipal y asegurar transparencia total en la gestión.",
   },
   {
     number: "04",
-    title: "Polo de Manufactura 3D, Robótica Modular y Energía",
+    category: "Producción y Energía",
+    title: "Polo de Manufactura 3D, Robótica y Energía",
+    impact: "Empleo técnico local y soluciones para el agro y la ciudad.",
     description:
-      "Articulación de generación energética con un centro municipal de impresión 3D y desarrollo electromecánico. Fabricación local de drones y plataformas robóticas modulares adaptables para el agro, la sanidad ambiental y la asistencia civil.",
+      "Centro municipal de impresión 3D y desarrollo electromecánico articulado con generación energética local. Fabricación de drones y robótica modular para el agro, sanidad ambiental y asistencia civil.",
   },
   {
     number: "05",
+    category: "Modernización",
     title: "Ciudadano Tecnológico de Primer Nivel",
+    impact: "Trámites municipales simples, ágiles y sin burocracia.",
     description:
-      "Marco de soberanía digital, gobernanza y modernización cívica para promover el uso activo de tecnologías avanzadas e IA en la interacción del ciudadano con la administración pública.",
+      "Marco de soberanía digital y modernización cívica para que cada vecino interactúe con el municipio de forma directa, transparente y asistida por herramientas modernas de IA.",
   },
   {
     number: "06",
+    category: "Producción y Energía",
     title: "Proyecto AET (Aqua Electric Technology)",
+    impact: "Energía limpia y cuidado del agua con innovación local.",
     description:
-      "Iniciativa de infraestructura y soberanía tecnológica. Combina una blockchain provincial, wallet virtual y criptomoneda estable con conservación hídrica, energía renovable carbono-neutral y minería cripto.",
+      "Infraestructura de soberanía tecnológica que integra conservación hídrica, generación de energía renovable carbono-neutral y economía digital sobre infraestructura blockchain.",
   },
   {
     number: "07",
-    title: "SLAT (Sistema / Wallet Digital)",
+    category: "Modernización",
+    title: "SLAT (Ecosistema y Wallet Digital)",
+    impact: "Inclusión financiera y pagos locales más eficientes.",
     description:
-      "Desarrollo de arquitectura y aplicación centrada en Web3, gestión de activos digitales y finanzas descentralizadas, enfocado en la integración de wallets y protocolos distribuidos.",
+      "Arquitectura y aplicación digital orientada a la gestión segura de activos, pagos ágiles y herramientas financieras descentralizadas al servicio de comercios y vecinos.",
   },
+];
+
+const credentials = [
+  { value: "+20 años", label: "Experiencia en industria y tecnología" },
+  { value: "7 ejes", label: "Proyectos estructurales medibles" },
+  { value: "100%", label: "Gestión abierta y auditable" },
 ];
 
 function ArrowIcon() {
@@ -59,24 +91,107 @@ function ArrowIcon() {
 }
 
 function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState("Todas");
+  const [formData, setFormData] = useState({
+    nombre: "",
+    barrio: "",
+    mensaje: "",
+    voluntario: false,
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const filteredPriorities =
+    activeCategory === "Todas"
+      ? priorities
+      : priorities.filter((p) => p.category === activeCategory);
+
+  const handleNavClick = () => setMenuOpen(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        "https://formsubmit.co/ajax/aguilar.daniel.gonzalo@gmail.com",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            _subject: `Nueva propuesta vecinal - Barrio ${formData.barrio}`,
+            _template: "table",
+            Nombre: formData.nombre,
+            Barrio: formData.barrio,
+            Mensaje: formData.mensaje,
+            Voluntario: formData.voluntario ? "Sí, quiere sumarse" : "No",
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("No se pudo enviar el mensaje.");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setError("Hubo un problema al enviar tu mensaje. Intentá nuevamente.");
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <>
       <header className="site-header">
-        <a aria-label="Gonzalo Aguilar, inicio" className="brand" href="#inicio">
+        <a
+          aria-label="Gonzalo Aguilar, inicio"
+          className="brand"
+          href="#inicio"
+          onClick={handleNavClick}
+        >
           <span aria-hidden="true" className="brand-mark">
             GA
           </span>
           <span className="brand-copy">
             <strong>Gonzalo Aguilar</strong>
-            <span>Villa Mercedes · 2027</span>
+            <span>Intendente · Villa Mercedes 2027</span>
           </span>
         </a>
-        <nav aria-label="Navegación principal" className="main-nav">
-          <a href="#proyecto">El proyecto</a>
-          <a href="#sobre-mi">Sobre mí</a>
-          <a href="#proyectos">Ejes y Proyectos</a>
-          <a className="nav-cta" href="#participa">
-            Sé parte <ArrowIcon />
+
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? "✕" : "☰"}
+        </button>
+
+        <nav
+          id="main-navigation"
+          aria-label="Navegación principal"
+          className={`main-nav ${menuOpen ? "is-open" : ""}`}
+        >
+          <a href="#proyecto" onClick={handleNavClick}>
+            El proyecto
+          </a>
+          <a href="#sobre-mi" onClick={handleNavClick}>
+            Sobre mí
+          </a>
+          <a href="#proyectos" onClick={handleNavClick}>
+            Propuestas
+          </a>
+          <a className="nav-cta" href="#participa" onClick={handleNavClick}>
+            Sumate <ArrowIcon />
           </a>
         </nav>
       </header>
@@ -86,7 +201,7 @@ function Home() {
           <div className="hero-copy">
             <p className="eyebrow">
               <span className="eyebrow-dot" />
-              Villa Mercedes, San Luis · Elecciones 2027
+              Villa Mercedes, San Luis · Intendencia 2027
             </p>
             <h1 id="hero-title">
               El futuro de
@@ -98,13 +213,19 @@ function Home() {
               <span className="highlight">entre todos.</span>
             </h1>
             <p className="hero-description">
-              Una nueva manera de pensar Villa Mercedes: con innovación, tecnología,
-              escucha y compromiso con cada barrio.
+              Gestión moderna, tecnología aplicada a problemas reales y escucha
+              activa en cada barrio para transformar Villa Mercedes.
             </p>
-            <a className="button button-dark" href="#proyecto">
-              Conocé el proyecto <ArrowIcon />
-            </a>
+            <div className="hero-actions">
+              <a className="button button-dark" href="#proyectos">
+                Ver propuestas <ArrowIcon />
+              </a>
+              <a className="button button-outline" href="#participa">
+                Dejá tu idea
+              </a>
+            </div>
           </div>
+
           <div
             aria-label="Villa Mercedes, una ciudad para compartir"
             className="hero-art"
@@ -137,6 +258,7 @@ function Home() {
               ✳
             </span>
           </div>
+
           <a className="scroll-cue" href="#proyecto">
             <span className="scroll-line" />
             Deslizá para conocer
@@ -149,20 +271,21 @@ function Home() {
             <h2>
               Una ciudad mejor
               <br />
-              <span>se construye en equipo.</span>
+              <span>se construye con método y equipo.</span>
             </h2>
             <div className="intro-note">
               <p>
-                Villa Mercedes tiene todo para seguir creciendo. Creemos en una
-                ciudad que cuida lo que somos, moderniza su gestión y abre caminos
-                tecnológicos para lo que podemos ser.
+                Villa Mercedes tiene el talento, la industria y la fuerza para
+                dar un salto de calidad. Proponemos una gestión municipal que
+                cuida nuestra identidad, ordena los procesos y usa la tecnología
+                donde realmente importa.
               </p>
               <p>
-                Este proyecto combina la soberanía digital, la ciberseguridad y la
-                inteligencia artificial con soluciones reales para la comunidad.
+                Menos burocracia, más seguridad, cuentas transparentes y obras
+                con planificación técnica real al servicio de cada vecino.
               </p>
               <a className="text-link" href="#proyectos">
-                Nuestros proyectos clave <ArrowIcon />
+                Explorar los 7 ejes estratégicos <ArrowIcon />
               </a>
             </div>
           </div>
@@ -181,17 +304,35 @@ function Home() {
                 <h2>
                   Trayectoria, gestión
                   <br />
-                  <span>y visión técnica.</span>
+                  <span>y capacidad técnica.</span>
                 </h2>
               </div>
             </div>
+
+            <div className="about-metrics">
+              {credentials.map((item) => (
+                <div className="metric-card" key={item.label}>
+                  <strong>{item.value}</strong>
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+
             <div className="about-content">
               <div className="about-text-block">
                 <p>
-                  Soy <strong>Gonzalo Daniel Aguilar</strong>, Ingeniero de Software Senior y Arquitecto de Sistemas radicado en Villa Mercedes. Con más de 20 años de experiencia de campo en el sector industrial combinados con el liderazgo técnico en empresas de tecnología, inteligencia artificial y Web3, he dedicado mi carrera a diseñar infraestructuras robustas, seguras y escalables.
+                  Soy <strong>Gonzalo Daniel Aguilar</strong>, Ingeniero de
+                  Software Senior y Arquitecto de Sistemas radicado en Villa
+                  Mercedes. Con más de 20 años de trabajo de campo en el sector
+                  industrial y liderazgo técnico en inteligencia artificial,
+                  ciberseguridad y sistemas complejos, sé cómo convertir ideas
+                  ambiciosas en infraestructura que funciona.
                 </p>
                 <p>
-                  Mi enfoque combina el rigor técnico de la ciberseguridad y la automatización con un compromiso pragmático por resolver los problemas cotidianos de nuestra comunidad, transformando la tecnología en una herramienta real de modernización y soberanía cívica.
+                  Hoy pongo esa experiencia al servicio de nuestra ciudad: con
+                  el rigor de la ingeniería y la cercanía de quien camina los
+                  mismos barrios, para resolver problemas concretos con
+                  soluciones transparentes y medibles.
                 </p>
               </div>
               <div className="about-actions">
@@ -201,7 +342,7 @@ function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Conectar en LinkedIn <ArrowIcon />
+                  Ver trayectoria en LinkedIn <ArrowIcon />
                 </a>
               </div>
             </div>
@@ -213,24 +354,49 @@ function Home() {
             <div>
               <p className="section-index">03 / PROPUESTAS ESTRUCTURALES</p>
               <h2>
-                Ideas y tecnología
+                Ideas concretas y tecnología
                 <br />
                 para una ciudad que avanza.
               </h2>
             </div>
             <p>
-              Puntos de partida y proyectos estratégicos para transformar la
-              infraestructura, la seguridad y la gestión cívica de Villa Mercedes.
+              Siete ejes de gestión diseñados para modernizar la seguridad,
+              impulsar la producción local y devolverle eficiencia al municipio.
             </p>
           </div>
+
+          <div
+            className="category-filters"
+            role="tablist"
+            aria-label="Filtrar propuestas por eje"
+          >
+            {CATEGORIES.map((category) => (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === category}
+                className={`filter-pill ${
+                  activeCategory === category ? "is-active" : ""
+                }`}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
           <div className="priority-grid">
-            {priorities.map((priority) => (
+            {filteredPriorities.map((priority) => (
               <article className="priority-card" key={priority.number}>
-                <span className="priority-number">{priority.number}</span>
-                <div className="priority-arrow">
-                  <ArrowIcon />
+                <div className="priority-meta">
+                  <span className="priority-number">{priority.number}</span>
+                  <span className="priority-tag">{priority.category}</span>
                 </div>
                 <h3>{priority.title}</h3>
+                <p className="priority-impact">
+                  <strong>Impacto:</strong> {priority.impact}
+                </p>
                 <p>{priority.description}</p>
               </article>
             ))}
@@ -242,21 +408,126 @@ function Home() {
             <span>V</span>
             <span>M</span>
           </div>
+
           <div className="join-copy">
-            <p className="section-index">04 / ESTA CONVERSACIÓN ES DE TODOS</p>
+            <p className="section-index">04 / PARTICIPACIÓN VECINAL</p>
             <h2>
               Tu voz también
               <br />
               <span>construye ciudad.</span>
             </h2>
             <p>
-              Queremos conocer tus ideas y lo que te gustaría para el futuro de
-              Villa Mercedes. El primer paso es conversar.
+              Contanos qué necesita tu barrio o sumate al equipo de trabajo para
+              construir juntos la Villa Mercedes de 2027.
             </p>
-            <a className="button button-light" href="#inicio">
-              Volver al inicio <ArrowIcon />
-            </a>
+
+            {submitted ? (
+              <div className="join-success" role="status">
+                <strong>
+                  ¡Gracias por sumarte, {formData.nombre || "vecino"}!
+                </strong>
+                <p>
+                  Recibimos tu mensaje. Cada aporte nos ayuda a construir un
+                  plan de gobierno desde los barrios.
+                </p>
+                <button
+                  type="button"
+                  className="button button-light"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setError("");
+                    setFormData({
+                      nombre: "",
+                      barrio: "",
+                      mensaje: "",
+                      voluntario: false,
+                    });
+                  }}
+                >
+                  Enviar otro mensaje
+                </button>
+              </div>
+            ) : (
+              <form className="join-form" onSubmit={handleSubmit}>
+                <div className="form-row">
+                  <label>
+                    <span>Nombre y apellido</span>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ej. María Gómez"
+                      value={formData.nombre}
+                      onChange={(e) =>
+                        setFormData({ ...formData, nombre: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label>
+                    <span>Barrio</span>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ej. La Ribera, Centro, Estación..."
+                      value={formData.barrio}
+                      onChange={(e) =>
+                        setFormData({ ...formData, barrio: e.target.value })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <label>
+                  <span>¿Qué propuesta o problema querés acercarnos?</span>
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="Escribí tu idea o necesidad de tu barrio..."
+                    value={formData.mensaje}
+                    onChange={(e) =>
+                      setFormData({ ...formData, mensaje: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label className="form-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={formData.voluntario}
+                    onChange={(e) =>
+                      setFormData({ ...formData, voluntario: e.target.checked })
+                    }
+                  />
+                  <span>Quiero sumarme como voluntario/a del proyecto</span>
+                </label>
+
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
+
+                <div className="join-actions">
+                  <button
+                    type="submit"
+                    className="button button-light"
+                    disabled={sending}
+                  >
+                    {sending ? "Enviando..." : "Enviar por email"} <ArrowIcon />
+                  </button>
+
+                  <a
+                    className="button button-whatsapp"
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Escribir por WhatsApp <ArrowIcon />
+                  </a>
+                </div>
+              </form>
+            )}
           </div>
+
           <span aria-hidden="true" className="join-star">
             ✳
           </span>
@@ -277,7 +548,7 @@ function Home() {
             <span>Villa Mercedes · 2027</span>
           </span>
         </a>
-        <p>Un proyecto colectivo para nuestra ciudad.</p>
+        <p>Un proyecto técnico, transparente y colectivo para nuestra ciudad.</p>
         <a className="back-to-top" href="#inicio">
           Volver arriba ↑
         </a>
