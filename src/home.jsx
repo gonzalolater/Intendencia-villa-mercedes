@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 const WHATSAPP_NUMBER = "5492657628338";
 const FORMSUBMIT_ENDPOINT =
-  "https://formsubmit.co/ajax/28b1a4934f14aaf85ff93c3b6b0a855e";
+  "https://formsubmit.co/ajax/aguilar.daniel.gonzalo@gmail.com";
 
 const CATEGORIES = [
   "Todas",
