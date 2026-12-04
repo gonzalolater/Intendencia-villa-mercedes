@@ -148,7 +148,7 @@ function Home() {
         body: JSON.stringify({
           _subject: `Nueva propuesta vecinal - Barrio ${formData.barrio}`,
           _template: "table",
-          _honey: "",
+          _captcha: "false",
           Nombre: formData.nombre,
           Barrio: formData.barrio,
           Mensaje: formData.mensaje,
@@ -156,13 +156,19 @@ function Home() {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error("No se pudo enviar el mensaje.");
+      const data = await response.json();
+
+      if (!response.ok || data.success === "false" || data.success === false) {
+        throw new Error(data.message || "No se pudo enviar el mensaje.");
       }
 
       setSubmitted(true);
     } catch (err) {
-      setError("Hubo un problema al enviar tu mensaje. Intentá nuevamente.");
+      console.error("Error FormSubmit:", err);
+      setError(
+        err.message ||
+          "Hubo un problema al enviar tu mensaje. Intentá nuevamente."
+      );
     } finally {
       setSending(false);
     }
